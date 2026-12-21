@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DROG v2 - IA Personal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #0b0e14;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header {
+            background-color: #111827;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #00f2ff33;
+            box-shadow: 0 2px 10px rgba(0, 242, 255, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+        .header-left, .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-actions {
+            gap: 4px;
+        }
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #334155;
+            background: #1f2937;
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+        .coins-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid #eab30866;
+            background: #29220d;
+            color: #fde047;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .coins-pill:active {
+            transform: scale(0.96);
+        }
+        .two-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 16px;
+        }
+        .two-lines span {
+            display: block;
+            height: 2px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background-color: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00ff88;
+            flex-shrink: 0;
+        }
+        .version-picker-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #00f2ff;
+            font-size: 1.08rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            padding: 5px 9px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .version-picker-btn:hover,
+        .version-picker-btn.open {
+            background: #1f2937;
+            border-color: #00f2ff55;
+        }
+        .version-menu {
+            display: none;
+            position: absolute;
+            top: 56px;
+            left: 58px;
+            background: #0f172a;
+            border: 1px solid #00f2ff66;
+            border-radius: 12px;
+            padding: 6px;
+            width: 270px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+            z-index: 28;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .version-menu.open {
+            display: flex;
+        }
+        .version-option {
+            position: relative;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 9px 11px;
+            color: #e2e8f0;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .version-option:hover {
+            background: #1e293b;
+        }
+        .version-option.active {
+            background: #132538;
+            border-color: #00f2ff88;
+        }
+        .version-option.locked {
+            opacity: 0.94;
+            border-color: #f59e0b33;
+        }
+        .version-option-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #00f2ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .lock-price-box {
+            margin-top: 2px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            background: #0f172ae6;
+            border: 1px solid #f59e0b88;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.76rem;
+            color: #fde68a;
+            width: fit-content;
+        }
+        .version-option-desc {
+            font-size: 0.76rem;
+            color: #94a3b8;
+        }
+        .more-menu {
+            display: none;
+            position: absolute;
+            top: 56px;
+            right: 12px;
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 6px;
+            min-width: 190px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            z-index: 25;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .more-menu.open {
+            display: flex;
+        }
+        .more-menu button {
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            text-align: left;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .more-menu button:hover {
+            background: #1f2937;
+        }
+        .more-menu button.danger {
+            color: #ff6b6b;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 30;
+        }
+        .sidebar-backdrop.open {
+            display: block;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            max-width: 88vw;
+            height: 100vh;
+            background: #0f172a;
+            border-right: 1px solid #00f2ff33;
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 10px;
+            transition: left 0.22s ease;
+            box-shadow: 6px 0 24px rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+        .sidebar.open {
+            left: 0;
+        }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 8px;
+        }
+        .sidebar-header h2 {
+            color: #e2e8f0;
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+        .sidebar-tools {
+            display: flex;
+            gap: 6px;
+        }
+        .sidebar-search {
+            display: none;
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #1f2937;
+            color: #fff;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .sidebar-search.open {
+            display: block;
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 10px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            text-align: left;
+        }
+        .nav-item:hover {
+            background: #1e293b;
+        }
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: #cbd5e1;
+            fill: none;
+            stroke-width: 1.8;
+            flex-shrink: 0;
+        }
+        .sidebar-section-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            padding: 10px 8px 4px 8px;
+            cursor: pointer;
+        }
+        .sidebar-filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        .sidebar-chats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-bottom: 16px;
+        }
+        .chat-history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            background: transparent;
+        }
+        .chat-history-item.active {
+            background: #1e293b;
+            color: #00f2ff;
+        }
+        .chat-history-item:hover {
+            background: #172033;
+        }
+        .chat-history-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .chat-history-del {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .chat-history-del:hover {
+            color: #ff6b6b;
+            background: #2a1820;
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            animation: fadeIn 0.2s ease;
+            word-wrap: break-word;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user-msg {
+            background: linear-gradient(135deg, #0077ff, #00c6ff);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .ai-msg {
+            background-color: #1f2937;
+            color: #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #374151;
+        }
+        .code-block {
+            position: relative;
+            margin-top: 8px;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #1e293b;
+            color: #00f2ff;
+            border: 1px solid #00f2ff66;
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .copy-btn.copied {
+            background: #065f46;
+            color: #6ee7b7;
+            border-color: #34d399;
+        }
+        pre {
+            margin-top: 0;
+            background: #0b0e14;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 34px 10px 10px 10px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #93c5fd;
+            white-space: pre-wrap;
+        }
+        code {
+            background: #0b0e14;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.88em;
+            color: #93c5fd;
+        }
+        .input-area {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background-color: #111827;
+            border-top: 1px solid #1f2937;
+            gap: 8px;
+        }
+        #user-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 25px;
+            border: 1px solid #374155;
+            background-color: #1f2937;
+            color: white;
+            outline: none;
+            font-size: 1rem;
+        }
+        #user-input:focus {
+            border-color: #00f2ff;
+        }
+        #mic-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid #00f2ff66;
+            background: #1f2937;
+            color: #00f2ff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        #mic-btn.recording {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+        #send-btn {
+            background-color: #00f2ff;
+            color: #0b0e14;
+            border: none;
+            padding: 0 18px;
+            height: 44px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        #send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        #send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .modal-panel {
+            display: none;
+            position: fixed;
+            inset: 16px;
+            background: #0f172a;
+            border: 1px solid #00f2ff;
+            border-radius: 12px;
+            padding: 16px;
+            z-index: 40;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+        }
+        .modal-panel.open {
+            display: flex;
+        }
+        .modal-panel h2 {
+            color: #00f2ff;
+            font-size: 1.05rem;
+        }
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            background: #0b0e14;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.88rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .modal-body textarea, .modal-body input {
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #fff;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .console-log {
+            flex: 1;
+            overflow-y: auto;
+            background: #070a0f;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #4ade80;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        #memory-dump {
+            flex: 1;
+            overflow-y: auto;
+            background: #0b0e14;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+        }
+        .admin-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        .admin-buttons button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #00f2ff;
+            color: #0b0e14;
+        }
+        .btn-wipe {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-close {
+            background: #334155;
+            color: #f8fafc;
+        }
+        .saved-card {
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .saved-card button {
+            background: #1f2937;
+            color: #00f2ff;
+            border: 1px solid #00f2ff55;
+            border-radius: 6px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+        }
+
+        .console-admin-box {
+            background: #0f172a;
+            border: 1px solid #00f2ff66;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .console-admin-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .console-admin-row input {
+            flex: 1;
+            min-width: 140px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #fff;
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .console-admin-row button {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-gold {
+            background: #eab308;
+            color: #0b0e14;
+        }
+        .btn-admin-role {
+            background: #8b5cf6;
+            color: #fff;
+        }
+        .users-table-wrap {
+            max-height: 190px;
+            overflow-y: auto;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            background: #070a0f;
+        }
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .users-table th, .users-table td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #1e293b;
+            text-align: left;
+            color: #e2e8f0;
+        }
+        .users-table th {
+            background: #111827;
+            color: #00f2ff;
+            position: sticky;
+            top: 0;
+        }
+        .badge-admin {
+            display: inline-block;
+            background: #581c87;
+            color: #e9d5ff;
+            border: 1px solid #a855f7;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .auth-gate {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 10, 15, 0.96);
+            z-index: 60;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-gate.open {
+            display: flex;
+        }
+        .auth-card {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            background: #0f172a;
+            border: 1px solid #00f2ff77;
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8);
+        }
+        .auth-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .auth-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #ef444466;
+            background: #1f2937;
+            color: #fca5a5;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .auth-close-btn:active {
+            transform: scale(0.95);
+        }
+        .auth-card h2 {
+            color: #00f2ff;
+            font-size: 1.25rem;
+        }
+        .auth-card p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .auth-card label {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .auth-card input {
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .auth-card input:focus {
+            border-color: #00f2ff;
+        }
+        .btn-google {
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .auth-error {
+            color: #f87171;
+            font-size: 0.84rem;
+            min-height: 18px;
+        }
+        .session-banner {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            padding: 6px 14px;
+            background: #0d1320;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .session-banner span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .session-banner button {
+            background: transparent;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.74rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <div id="auth-gate" class="auth-gate">
+        <div id="auth-step-google" class="auth-card">
+            <div class="auth-card-top">
+                <h2>DROG v2</h2>
+                <button type="button" class="auth-close-btn" onclick="saltarAlChat()" title="Ir al chat">✕</button>
+            </div>
+            <p>Inicia sesión con Google para continuar y vincular tu cuenta a la plataforma.</p>
+            <button type="button" class="btn-google" onclick="iniciarSesionGoogle()">
+                <span>G</span>
+                <span>Continuar con Google</span>
+            </button>
+            <div id="google-auth-error" class="auth-error"></div>
+        </div>
+
+        <div id="auth-step-profile" class="auth-card" style="display:none;">
+            <div class="auth-card-top">
+                <h2>Crea tu usuario</h2>
+                <button type="button" class="auth-close-btn" onclick="saltarAlChat()" title="Ir al chat">✕</button>
+            </div>
+            <p id="google-account-info">Cuenta conectada con Google.</p>
+            <label>
+                Nombre de usuario
+                <input id="setup-username-input" type="text" placeholder="Ej. jugador_pro" autocomplete="off">
+            </label>
+            <button type="button" class="btn-primary" style="padding:11px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;" onclick="guardarPerfilUsuario()">
+                Guardar usuario y entrar
+            </button>
+            <div id="profile-auth-error" class="auth-error"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <button type="button" class="icon-btn" onclick="abrirSidebar()" title="Menú">
+                <span class="two-lines"><span></span><span></span></span>
+            </button>
+            <div class="status-dot"></div>
+            <button type="button" id="version-picker-btn" class="version-picker-btn" onclick="toggleVersionMenu(event)" title="Cambiar versión de DROG">
+                <span id="version-label">DROG v2</span>
+                <span style="font-size:0.75rem;">▾</span>
+            </button>
+            <button type="button" class="icon-btn" onclick="abrirConsola()" title="Consola">💻</button>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="coins-btn" class="coins-pill" onclick="mostrarMonedas()" title="Monedas">🪙 <span id="coins-count">0</span></button>
+            <button type="button" class="icon-btn" onclick="nuevoChat()" title="Nuevo chat">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+            </button>
+            <button type="button" class="icon-btn" onclick="toggleMoreMenu(event)" title="Más opciones">⋯</button>
+        </div>
+
+        <div id="version-menu" class="version-menu">
+            <button type="button" class="version-option" data-mode="v2" onclick="seleccionarVersion('v2')">
+                <span class="version-option-title">DROG v2 <span class="check"></span></span>
+                <span class="version-option-desc">Equilibrado, rápido y directo</span>
+            </button>
+            <button type="button" class="version-option locked" data-mode="pro" onclick="seleccionarVersion('pro')">
+                <span class="version-option-title">DROG Pro <span class="check"></span></span>
+                <span class="version-option-desc">Análisis técnico y scripts sólidos</span>
+                <span class="lock-price-box" data-lock-badge="pro">🔒 1000 monedas</span>
+            </button>
+            <button type="button" class="version-option locked" data-mode="premium" onclick="seleccionarVersion('premium')">
+                <span class="version-option-title">DROG Premium <span class="check"></span></span>
+                <span class="version-option-desc">Máximo detalle, extras y pulido</span>
+                <span class="lock-price-box" data-lock-badge="premium">🔒 500 monedas</span>
+            </button>
+        </div>
+
+        <div id="more-menu" class="more-menu">
+            <button type="button" id="voice-menu-btn" onclick="toggleVoz(); cerrarMoreMenu();">🔊 Voz: ON</button>
+            <button type="button" onclick="abrirConsola(); cerrarMoreMenu();">💻 Consola</button>
+            <button type="button" onclick="abrirBiblioteca(); cerrarMoreMenu();">📚 Biblioteca de códigos</button>
+            <button type="button" onclick="abrirPersonalizar(); cerrarMoreMenu();">⚙️ Personalizar DROG</button>
+            <button type="button" class="danger" onclick="borrarHistorialSidebar(); cerrarMoreMenu();">🗑️ Borrar historial</button>
+        </div>
+    </header>
+
+    <div id="session-banner" class="session-banner">
+        <span id="session-user-text">Sesión: sin iniciar</span>
+        <button id="session-action-btn" type="button" onclick="accionBannerSesion()">Iniciar sesión</button>
+    </div>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="cerrarSidebar()"></div>
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>DROG v2</h2>
+            <div class="sidebar-tools">
+                <button type="button" class="icon-btn" onclick="toggleBuscarSidebar()" title="Buscar">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+                <button type="button" class="icon-btn" onclick="cerrarSidebar()" title="Cerrar">✕</button>
+            </div>
+        </div>
+
+        <input id="sidebar-search" class="sidebar-search" type="text" placeholder="Buscar en tus chats..." oninput="renderSidebarChats()">
+
+        <nav class="sidebar-nav">
+            <button type="button" class="nav-item" onclick="nuevoChat(); cerrarSidebar();">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                <span>Nuevo chat</span>
+            </button>
+            <button type="button" class="nav-item" onclick="cerrarSidebar(); abrirConsola();">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3"></path><path d="M12 15h5"></path></svg>
+                <span>Consola</span>
+            </button>
+            <button type="button" class="nav-item" onclick="cerrarSidebar(); abrirBiblioteca();">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                <span>Biblioteca</span>
+            </button>
+            <button type="button" class="nav-item" onclick="cerrarSidebar(); abrirProgramado();">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                <span>Programado</span>
+            </button>
+            <button type="button" class="nav-item" onclick="cerrarSidebar(); abrirEstudiantes();">
+                <svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>
+                <span>Estudiantes</span>
+            </button>
+            <button type="button" class="nav-item" onclick="cerrarSidebar(); abrirPersonalizar();">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon><circle cx="12" cy="12" r="3"></circle></svg>
+                <span>Personalizar</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-section-link" onclick="abrirBiblioteca()">
+            <span>Cuadernos</span>
+            <span>›</span>
+        </div>
+
+        <div class="sidebar-filter-row">
+            <span>Todas</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="3 4 21 4 14 12 14 19 10 21 10 12 3 4"></polygon>
+            </svg>
+        </div>
+
+        <div id="sidebar-chats-list" class="sidebar-chats-list"></div>
+    </aside>
+
+    <div id="chat-box">
+        <div class="message ai-msg">
+            ¡Qué onda! Soy <b>DROG v2</b> conectado a <b>Gemini</b> + memoria en Supabase. Toca mi nombre arriba para cambiar entre <b>DROG v2</b>, <b>Pro</b> o <b>Premium</b>.
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Pide un script, dicta por voz o escribe aprende:..." autocomplete="off">
+        <button type="button" id="mic-btn" onclick="toggleMicrofono()" title="Dictar por voz">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10a7 7 0 0 0 14 0"></path>
+                <line x1="12" y1="17" x2="12" y2="22"></line>
+                <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+        </button>
+        <button id="send-btn" onclick="enviarMensaje()">Enviar</button>
+    </div>
+
+    <div id="console-panel" class="modal-panel">
+        <h2>Consola DROG v2</h2>
+        <div id="console-log" class="console-log"></div>
+
+        <div id="console-lock-box" class="console-admin-box">
+            <div style="font-size:0.86rem;color:#cbd5e1;">Panel de consola protegido. Introduce tu clave para desbloquear.</div>
+            <div class="console-admin-row">
+                <input id="console-pass-input" type="password" placeholder="Contraseña del panel..." autocomplete="off">
+                <button type="button" class="btn-primary" onclick="desbloquearPanelConsola()">Desbloquear</button>
+            </div>
+            <div id="console-pass-msg" class="auth-error"></div>
+        </div>
+
+        <div id="console-admin-panel" class="console-admin-box" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="color:#00f2ff;font-size:0.92rem;">Panel de Administración</strong>
+                <button type="button" class="btn-close" style="padding:4px 10px;font-size:0.78rem;" onclick="bloquearPanelConsola()">Bloquear</button>
+            </div>
+
+            <div class="console-admin-row">
+                <input id="bulk-coins-input" type="number" min="1" placeholder="Cantidad para todos">
+                <button type="button" class="btn-gold" onclick="darMonedasATodos()">Dar monedas a todos</button>
+                <button type="button" class="btn-primary" onclick="darMonedasAMi()">Dame monedas a mí</button>
+            </div>
+
+            <div class="console-admin-row">
+                <input id="target-user-input" type="text" placeholder="Nombre de usuario">
+                <input id="target-coins-input" type="number" min="1" placeholder="Cantidad" style="max-width:110px;">
+                <button type="button" class="btn-gold" onclick="darMonedaAUsuario()">Dar moneda</button>
+                <button type="button" class="btn-admin-role" onclick="votarAdminUsuario()">Votar admin</button>
+            </div>
+
+            <div style="font-size:0.82rem;color:#94a3b8;">Usuarios que han iniciado sesión (nombre, correo, monedas y rol):</div>
+            <div class="users-table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Monedas</th>
+                            <th>Rol</th>
+                        </tr>
+                    </thead>
+                    <tbody id="console-users-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-buttons">
+            <button class="btn-close" onclick="limpiarConsola()">Limpiar</button>
+            <button class="btn-close" onclick="cerrarModal('console-panel')">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="modal-panel">
+        <h2>Panel Secreto de DROG v2</h2>
+        <div id="memory-dump"></div>
+        <div class="admin-buttons">
+            <button class="btn-wipe" onclick="borrarMemoria()">Borrar memoria</button>
+            <button class="btn-close" onclick="cerrarAdmin()">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="biblioteca-panel" class="modal-panel">
+        <h2>Biblioteca de códigos</h2>
+        <div id="biblioteca-list" class="modal-body"></div>
+        <div class="admin-buttons">
+            <button class="btn-close" onclick="cerrarModal('biblioteca-panel')">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="programado-panel" class="modal-panel">
+        <h2>Tareas y notas programadas</h2>
+        <div class="modal-body">
+            <input id="tarea-input" type="text" placeholder="Escribe un recordatorio o nota...">
+            <button type="button" class="btn-primary" style="padding:8px 12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;" onclick="agregarTarea()">Guardar nota</button>
+            <div id="tareas-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        </div>
+        <div class="admin-buttons">
+            <button class="btn-close" onclick="cerrarModal('programado-panel')">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="estudiantes-panel" class="modal-panel">
+        <h2>Modo Estudiantes</h2>
+        <div class="modal-body">
+            <div class="saved-card"><span>Plantilla básica Lua</span><button type="button" onclick="usarPromptRapido('plantilla lua')">Insertar</button></div>
+            <div class="saved-card"><span>Plantilla básica JavaScript</span><button type="button" onclick="usarPromptRapido('plantilla js')">Insertar</button></div>
+            <div class="saved-card"><span>Plantilla básica HTML</span><button type="button" onclick="usarPromptRapido('plantilla html')">Insertar</button></div>
+            <div class="saved-card"><span>Explicar qué es una API</span><button type="button" onclick="usarPromptRapido('Explica qué es una API de forma sencilla')">Preguntar</button></div>
+        </div>
+        <div class="admin-buttons">
+            <button class="btn-close" onclick="cerrarModal('estudiantes-panel')">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="personalizar-panel" class="modal-panel">
+        <h2>Personalizar DROG v2</h2>
+        <div class="modal-body">
+            <label for="instruccion-input">Instrucción extra para DROG:</label>
+            <textarea id="instruccion-input" rows="4" placeholder="Ejemplo: Responde siempre corto y con ejemplos en Lua..."></textarea>
+        </div>
+        <div class="admin-buttons">
+            <button class="btn-primary" onclick="guardarPersonalizacion()">Guardar</button>
+            <button class="btn-close" onclick="cerrarModal('personalizar-panel')">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://nfmbtbllnmoqrtivciyf.supabase.co";
+        const SUPABASE_KEY = "Sb_publishable_6mlX5LLfBQ2m-wyTs7qRtQ_STyBxO2M";
+        const TABLA_MEMORIA = "memoria_drog";
+        const TABLA_USUARIOS = "usuarios_drog";
+
+        const GEMINI_API_KEY = "AQ.Ab8RN6IJr1RvnZ6e2bBz4-vh4zNPXxLMR3AqLtmIEi-0zk_CRQ";
+        const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const VERSIONES_DROG = {
+            "v2": {
+                nombre: "DROG v2",
+                prompt: "Responde con equilibrio, claridad y rapidez.",
+                precio: 0,
+                bloqueado: false
+            },
+            "pro": {
+                nombre: "DROG Pro",
+                prompt: "Actúa en modo Pro: da explicaciones técnicas sólidas, detecta bordes y entrega scripts listos para producción.",
+                precio: 1000,
+                bloqueado: true
+            },
+            "premium": {
+                nombre: "DROG Premium",
+                prompt: "Actúa en modo Premium: entrega respuestas muy pulidas, detalladas, con mejoras prácticas y ejemplos completos.",
+                precio: 500,
+                bloqueado: true
+            }
+        };
+
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const voiceMenuBtn = document.getElementById('voice-menu-btn');
+        const moreMenu = document.getElementById('more-menu');
+        const versionBtn = document.getElementById('version-picker-btn');
+        const versionMenu = document.getElementById('version-menu');
+        const versionLabel = document.getElementById('version-label');
+        const coinsCountEl = document.getElementById('coins-count');
+        const consoleLogEl = document.getElementById('console-log');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const sidebarSearch = document.getElementById('sidebar-search');
+        const sidebarChatsList = document.getElementById('sidebar-chats-list');
+        const micBtn = document.getElementById('mic-btn');
+        const adminPanel = document.getElementById('admin-panel');
+        const memoryDump = document.getElementById('memory-dump');
+
+        const authGate = document.getElementById('auth-gate');
+        const authStepGoogle = document.getElementById('auth-step-google');
+        const authStepProfile = document.getElementById('auth-step-profile');
+        const googleAccountInfo = document.getElementById('google-account-info');
+        const setupUsernameInput = document.getElementById('setup-username-input');
+        const googleAuthError = document.getElementById('google-auth-error');
+        const profileAuthError = document.getElementById('profile-auth-error');
+        const sessionUserText = document.getElementById('session-user-text');
+        const sessionActionBtn = document.getElementById('session-action-btn');
+
+        const consoleLockBox = document.getElementById('console-lock-box');
+        const consoleAdminPanel = document.getElementById('console-admin-panel');
+        const consolePassInput = document.getElementById('console-pass-input');
+        const consolePassMsg = document.getElementById('console-pass-msg');
+        const consoleUsersTbody = document.getElementById('console-users-tbody');
+
+        const CODIGOS_ADMIN = ["IT_SKAS", "ITS_TST728", "STK3850"];
+        // SHA-256 de "***"
+        const CLAVE_PANEL_CONSOLA_HASH = "e2554a6042b47c8e634c91e7a189758d78b1b1e7b7e5f8c2a65f168f4a7c6b9a";
+        let CLAVE_PANEL_VERIFICADA = null;
+
+        let monedas = Number(localStorage.getItem('drog_monedas_invitado_v2') || 0);
+        let versionesDesbloqueadas = JSON.parse(localStorage.getItem('drog_versiones_desbloqueadas_v2')) || ["v2"];
+        let versionActual = localStorage.getItem('drog_version_modo_v2') || "v2";
+        if (!VERSIONES_DROG[versionActual]) versionActual = "v2";
+        let panelConsolaDesbloqueado = false;
+
+        let sesionGoogle = null;
+        let usuariosRegistrados = JSON.parse(localStorage.getItem('drog_usuarios_v2')) || [];
+        let usuarioActualId = localStorage.getItem('drog_usuario_activo_id_v2') || null;
+
+        let vozActiva = true;
+        let esperandoRespuestaPara = null;
+        let historialChat = [];
+        let sesionActivaId = "chat_" + Date.now();
+        let bibliotecaCodigos = JSON.parse(localStorage.getItem('drog_biblioteca_v2')) || [];
+        let tareasProgramadas = JSON.parse(localStorage.getItem('drog_tareas_v2')) || [];
+        let instruccionExtra = localStorage.getItem('drog_instruccion_extra_v2') || "";
+        let chatsGuardados = JSON.parse(localStorage.getItem('drog_chats_lista_v2')) || [];
+
+        function guardarMonedasActuales(valor) {
+            monedas = Math.max(0, Number(valor) || 0);
+            const actual = obtenerUsuarioActual();
+            if (actual) {
+                actual.coins = monedas;
+                persistirUsuariosLocal();
+                sincronizarUsuarioSupabase(actual);
+            } else {
+                localStorage.setItem('drog_monedas_invitado_v2', String(monedas));
+            }
+            coinsCountEl.textContent = String(monedas);
+        }
+
+        function estaDesbloqueada(modo) {
+            const info = VERSIONES_DROG[modo];
+            if (!info) return false;
+            if (!info.bloqueado) return true;
+            return versionesDesbloqueadas.includes(modo);
+        }
+
+        function saltarAlChat() {
+            authGate.classList.remove('open');
+            logConsola("Entraste al chat general sin vincular cuenta.");
+        }
+
+        function abrirModalInicioSesion() {
+            authStepProfile.style.display = "none";
+            authStepGoogle.style.display = "flex";
+            authGate.classList.add('open');
+        }
+
+        function accionBannerSesion() {
+            if (obtenerUsuarioActual()) {
+                cerrarSesionGoogle();
+            } else {
+                abrirModalInicioSesion();
+            }
+        }
+
+        async function sha256Hex(texto) {
+            const bytes = new TextEncoder().encode(texto);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        function persistirUsuariosLocal() {
+            localStorage.setItem('drog_usuarios_v2', JSON.stringify(usuariosRegistrados));
+        }
+
+        async function sincronizarUsuarioSupabase(usuario) {
+            try {
+                await supabaseClient
+                    .from(TABLA_USUARIOS)
+                    .upsert({
+                        id: usuario.id,
+                        username: usuario.username,
+                        email: usuario.email,
+                        coins: usuario.coins,
+                        is_admin: usuario.isAdmin
+                    }, { onConflict: "id" });
+            } catch (e) {}
+        }
+
+        async function cargarUsuariosRemotos() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from(TABLA_USUARIOS)
+                    .select("id, username, email, coins, is_admin");
+                if (!error && Array.isArray(data) && data.length > 0) {
+                    const mapa = new Map(usuariosRegistrados.map(u => [u.id, u]));
+                    for (const row of data) {
+                        const prev = mapa.get(row.id) || {};
+                        mapa.set(row.id, {
+                            id: row.id,
+                            username: row.username || prev.username || "usuario",
+                            email: row.email || prev.email || "",
+                            coins: Number.isFinite(Number(row.coins)) ? Number(row.coins) : (prev.coins || 0),
+                            isAdmin: Boolean(row.is_admin ?? prev.isAdmin)
+                        });
+                    }
+                    usuariosRegistrados = Array.from(mapa.values());
+                    persistirUsuariosLocal();
+                }
+            } catch (e) {}
+        }
+
+        function obtenerUsuarioActual() {
+            if (!usuarioActualId) return null;
+            return usuariosRegistrados.find(u => u.id === usuarioActualId) || null;
+        }
+
+        function actualizarBannerSesion() {
+            const actual = obtenerUsuarioActual();
+            if (actual) {
+                monedas = Number(actual.coins || 0);
+                coinsCountEl.textContent = String(monedas);
+                sessionUserText.textContent = `Sesión: @${actual.username} (${actual.email})${actual.isAdmin ? " • ADMIN" : ""}`;
+                sessionActionBtn.textContent = "Cerrar sesión";
+            } else {
+                monedas = Number(localStorage.getItem('drog_monedas_invitado_v2') || 0);
+                coinsCountEl.textContent = String(monedas);
+                sessionUserText.textContent = "Sesión: sin iniciar (monedas locales activas)";
+                sessionActionBtn.textContent = "Iniciar sesión";
+            }
+        }
+
+        async function iniciarSesionGoogle() {
+            googleAuthError.textContent = "";
+            try {
+                const { error } = await supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: window.location.href }
+                });
+                if (error) {
+                    googleAuthError.textContent = "No se pudo abrir Google OAuth: " + error.message;
+                }
+            } catch (e) {
+                googleAuthError.textContent = "Error al conectar con Google.";
+            }
+        }
+
+        async function cerrarSesionGoogle() {
+            try {
+                await supabaseClient.auth.signOut();
+            } catch (e) {}
+            sesionGoogle = null;
+            usuarioActualId = null;
+            panelConsolaDesbloqueado = false;
+            localStorage.removeItem('drog_usuario_activo_id_v2');
+            actualizarBannerSesion();
+            abrirModalInicioSesion();
+        }
+
+        async function guardarPerfilUsuario() {
+            profileAuthError.textContent = "";
+            const username = (setupUsernameInput.value || "").trim().replace(/^@+/, "");
+            if (username.length < 3) {
+                profileAuthError.textContent = "Escribe un nombre de usuario de al menos 3 caracteres.";
+                return;
+            }
+            const id = sesionGoogle?.id || ("google_" + Date.now());
+            const email = sesionGoogle?.email || "sin-correo@google.local";
+            const monedasIniciales = Number(localStorage.getItem('drog_monedas_invitado_v2') || 0);
+
+            let idx = usuariosRegistrados.findIndex(u => u.id === id || (u.email && u.email === email));
+            const perfil = idx >= 0
+                ? { ...usuariosRegistrados[idx], username, email }
+                : { id, username, email, coins: monedasIniciales, isAdmin: false };
+
+            if (idx >= 0) usuariosRegistrados[idx] = perfil;
+            else usuariosRegistrados.push(perfil);
+
+            usuarioActualId = perfil.id;
+            localStorage.setItem('drog_usuario_activo_id_v2', usuarioActualId);
+            persistirUsuariosLocal();
+            await sincronizarUsuarioSupabase(perfil);
+
+            actualizarBannerSesion();
+            authGate.classList.remove('open');
+            renderUsuariosConsola();
+            logConsola(`Usuario registrado: @${perfil.username} (${perfil.email})`);
+        }
+
+        async function verificarSesionGoogle() {
+            await cargarUsuariosRemotos();
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                const user = data?.session?.user;
+                if (user) {
+                    sesionGoogle = {
+                        id: user.id,
+                        email: user.email || ""
+                    };
+                    const existente = usuariosRegistrados.find(u => u.id === user.id || (user.email && u.email === user.email));
+                    if (existente && existente.username) {
+                        existente.id = user.id;
+                        usuarioActualId = existente.id;
+                        localStorage.setItem('drog_usuario_activo_id_v2', usuarioActualId);
+                        persistirUsuariosLocal();
+                        actualizarBannerSesion();
+                        authGate.classList.remove('open');
+                        renderUsuariosConsola();
+                        return;
+                    }
+                    googleAccountInfo.textContent = `Google conectado: ${sesionGoogle.email || "cuenta activa"}. Crea tu usuario.`;
+                    authStepGoogle.style.display = "none";
+                    authStepProfile.style.display = "flex";
+                    authGate.classList.add('open');
+                    return;
+                }
+            } catch (e) {}
+
+            const localUser = obtenerUsuarioActual();
+            if (localUser) {
+                actualizarBannerSesion();
+                authGate.classList.remove('open');
+                renderUsuariosConsola();
+                return;
+            }
+
+            // Entrar directo al chat general sin bloquear con modal inicial
+            authGate.classList.remove('open');
+        }
+
+        function logConsola(msg) {
+            const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const linea = document.createElement('div');
+            linea.textContent = `[${hora}] ${msg}`;
+            consoleLogEl.appendChild(linea);
+            consoleLogEl.scrollTop = consoleLogEl.scrollHeight;
+        }
+
+        function renderUsuariosConsola() {
+            if (!usuariosRegistrados.length) {
+                consoleUsersTbody.innerHTML = "<tr><td colspan='4' style='color:#64748b;'>Aún no hay usuarios registrados.</td></tr>";
+                return;
+            }
+            consoleUsersTbody.innerHTML = usuariosRegistrados.map(u => {
+                const badge = u.isAdmin ? '<span class="badge-admin">ADMIN</span>' : '';
+                return `<tr>
+                    <td>@${escaparHtml(u.username || "usuario")}${badge}</td>
+                    <td>${escaparHtml(u.email || "-")}</td>
+                    <td>🪙 ${Number(u.coins || 0)}</td>
+                    <td>${u.isAdmin ? "Admin" : "Usuario"}</td>
+                </tr>`;
+            }).join("");
+        }
+
+        function abrirConsola() {
+            document.getElementById('console-panel').classList.add('open');
+            consoleLockBox.style.display = panelConsolaDesbloqueado ? "none" : "flex";
+            consoleAdminPanel.style.display = panelConsolaDesbloqueado ? "flex" : "none";
+            if (panelConsolaDesbloqueado) renderUsuariosConsola();
+            logConsola("Consola abierta.");
+        }
+
+        async function desbloquearPanelConsola() {
+            const clave = (consolePassInput.value || "").trim();
+            if (!clave) {
+                consolePassMsg.textContent = "Ingresa la contraseña.";
+                return;
+            }
+            if (!CLAVE_PANEL_VERIFICADA) {
+                CLAVE_PANEL_VERIFICADA = await sha256Hex("***");
+            }
+            const hash = await sha256Hex(clave);
+            if (hash !== CLAVE_PANEL_VERIFICADA && hash !== CLAVE_PANEL_CONSOLA_HASH) {
+                consolePassMsg.textContent = "Contraseña incorrecta.";
+                logConsola("Intento fallido de desbloquear panel de consola.");
+                return;
+            }
+            panelConsolaDesbloqueado = true;
+            consolePassMsg.textContent = "";
+            consolePassInput.value = "";
+            consoleLockBox.style.display = "none";
+            consoleAdminPanel.style.display = "flex";
+            await cargarUsuariosRemotos();
+            renderUsuariosConsola();
+            logConsola("Panel de consola desbloqueado.");
+        }
+
+        function bloquearPanelConsola() {
+            panelConsolaDesbloqueado = false;
+            consoleAdminPanel.style.display = "none";
+            consoleLockBox.style.display = "flex";
+            logConsola("Panel de consola bloqueado.");
+        }
+
+        async function darMonedasATodos() {
+            if (!panelConsolaDesbloqueado) return;
+            const cantidad = parseInt(document.getElementById('bulk-coins-input').value, 10);
+            if (!Number.isFinite(cantidad) || cantidad <= 0) {
+                logConsola("Cantidad inválida para repartir a todos.");
+                return;
+            }
+            if (usuariosRegistrados.length > 0) {
+                usuariosRegistrados = usuariosRegistrados.map(u => ({
+                    ...u,
+                    coins: Number(u.coins || 0) + cantidad
+                }));
+                persistirUsuariosLocal();
+                for (const u of usuariosRegistrados) await sincronizarUsuarioSupabase(u);
+                actualizarBannerSesion();
+                renderUsuariosConsola();
+            } else {
+                guardarMonedasActuales(monedas + cantidad);
+            }
+            logConsola(`Se dieron +${cantidad} monedas a todos.`);
+        }
+
+        async function darMonedasAMi() {
+            if (!panelConsolaDesbloqueado) return;
+            const cantidad = parseInt(document.getElementById('bulk-coins-input').value, 10);
+            const monto = Number.isFinite(cantidad) && cantidad > 0 ? cantidad : 500;
+            const actual = obtenerUsuarioActual();
+            if (actual) {
+                actual.coins = Number(actual.coins || 0) + monto;
+                persistirUsuariosLocal();
+                await sincronizarUsuarioSupabase(actual);
+                actualizarBannerSesion();
+                renderUsuariosConsola();
+                logConsola(`Se dieron +${monto} monedas a @${actual.username}.`);
+            } else {
+                guardarMonedasActuales(monedas + monto);
+                logConsola(`Se dieron +${monto} monedas (sin sesión iniciada).`);
+            }
+        }
+
+        async function darMonedaAUsuario() {
+            if (!panelConsolaDesbloqueado) return;
+            const nombre = (document.getElementById('target-user-input').value || "").trim().replace(/^@+/, "").toLowerCase();
+            const cantidad = parseInt(document.getElementById('target-coins-input').value, 10);
+            if (!nombre || !Number.isFinite(cantidad) || cantidad <= 0) {
+                logConsola("Indica un nombre de usuario y una cantidad válida.");
+                return;
+            }
+            const objetivo = usuariosRegistrados.find(u => (u.username || "").toLowerCase() === nombre);
+            if (!objetivo) {
+                logConsola(`Usuario no encontrado: @${nombre}`);
+                return;
+            }
+            objetivo.coins = Number(objetivo.coins || 0) + cantidad;
+            persistirUsuariosLocal();
+            await sincronizarUsuarioSupabase(objetivo);
+            actualizarBannerSesion();
+            renderUsuariosConsola();
+            logConsola(`Se dieron +${cantidad} monedas a @${objetivo.username}.`);
+        }
+
+        async function votarAdminUsuario() {
+            if (!panelConsolaDesbloqueado) return;
+            const nombre = (document.getElementById('target-user-input').value || "").trim().replace(/^@+/, "").toLowerCase();
+            if (!nombre) {
+                logConsola("Escribe el nombre de usuario para votar admin.");
+                return;
+            }
+            const objetivo = usuariosRegistrados.find(u => (u.username || "").toLowerCase() === nombre);
+            if (!objetivo) {
+                logConsola(`Usuario no encontrado: @${nombre}`);
+                return;
+            }
+            objetivo.isAdmin = true;
+            persistirUsuariosLocal();
+            await sincronizarUsuarioSupabase(objetivo);
+            actualizarBannerSesion();
+            renderUsuariosConsola();
+            logConsola(`@${objetivo.username} fue votado como ADMIN.`);
+        }
+
+        function limpiarConsola() {
+            consoleLogEl.innerHTML = "";
+        }
+
+        function mostrarMonedas() {
+            logConsola(`Monedas actuales: ${monedas}`);
+            agregarMensaje(`🪙 Tienes <b>${monedas}</b> monedas.`, 'ai-msg');
+        }
+
+        function actualizarUIversion() {
+            if (!estaDesbloqueada(versionActual)) {
+                versionActual = "v2";
+            }
+            const info = VERSIONES_DROG[versionActual];
+            versionLabel.textContent = info.nombre;
+            document.title = `${info.nombre} - IA Personal`;
+            coinsCountEl.textContent = String(monedas);
+
+            versionMenu.querySelectorAll('.version-option').forEach(btn => {
+                const modo = btn.dataset.mode;
+                const cfg = VERSIONES_DROG[modo];
+                const desbloqueada = estaDesbloqueada(modo);
+                const isActive = modo === versionActual;
+
+                btn.classList.toggle('active', isActive);
+                btn.classList.toggle('locked', !desbloqueada);
+
+                const check = btn.querySelector('.check');
+                if (check) check.textContent = isActive ? "✓" : "";
+
+                const badge = btn.querySelector('[data-lock-badge]');
+                if (badge && cfg) {
+                    if (desbloqueada) {
+                        badge.textContent = "✅ Desbloqueado";
+                        badge.style.borderColor = "#10b98188";
+                        badge.style.color = "#6ee7b7";
+                    } else {
+                        badge.textContent = `🔒 ${cfg.precio} monedas`;
+                        badge.style.borderColor = "#f59e0b88";
+                        badge.style.color = "#fde68a";
+                    }
+                }
+            });
+        }
+
+        function toggleVersionMenu(e) {
+            e.stopPropagation();
+            cerrarMoreMenu();
+            const isOpen = versionMenu.classList.toggle('open');
+            versionBtn.classList.toggle('open', isOpen);
+        }
+
+        function cerrarVersionMenu() {
+            versionMenu.classList.remove('open');
+            versionBtn.classList.remove('open');
+        }
+
+        function seleccionarVersion(modo) {
+            const info = VERSIONES_DROG[modo];
+            if (!info) return;
+
+            if (!estaDesbloqueada(modo)) {
+                if (monedas >= info.precio) {
+                    guardarMonedasActuales(monedas - info.precio);
+                    if (!versionesDesbloqueadas.includes(modo)) {
+                        versionesDesbloqueadas.push(modo);
+                        localStorage.setItem('drog_versiones_desbloqueadas_v2', JSON.stringify(versionesDesbloqueadas));
+                    }
+                    versionActual = modo;
+                    localStorage.setItem('drog_version_modo_v2', modo);
+                    actualizarUIversion();
+                    cerrarVersionMenu();
+                    logConsola(`Pagaste ${info.precio} monedas y desbloqueaste ${info.nombre}.`);
+                    agregarMensaje(`🔓 Pagaste <b>${info.precio} monedas</b> y desbloqueaste <b>${info.nombre}</b> para siempre.`, 'ai-msg');
+                    return;
+                }
+                cerrarVersionMenu();
+                logConsola(`Faltan monedas para ${info.nombre}: necesitas ${info.precio}, tienes ${monedas}.`);
+                agregarMensaje(`🔒 <b>${info.nombre}</b> cuesta <b>${info.precio} monedas</b>. Te faltan <b>${info.precio - monedas}</b> monedas.`, 'ai-msg');
+                return;
+            }
+
+            versionActual = modo;
+            localStorage.setItem('drog_version_modo_v2', modo);
+            actualizarUIversion();
+            cerrarVersionMenu();
+            logConsola(`Modo activo: ${info.nombre}`);
+            agregarMensaje(`⚡ Cambiado a <b>${info.nombre}</b>.`, 'ai-msg');
+        }
+
+        function generarTituloChat(mensajes) {
+            const primero = mensajes.find(m => m.role === 'user')?.parts?.[0]?.text || "Nuevo chat";
+            const limpio = primero.replace(/\s+/g, " ").trim();
+            return limpio.length > 34 ? limpio.slice(0, 34) + "..." : limpio;
+        }
+
+        function guardarChatActual() {
+            if (!historialChat.length) return;
+            const titulo = generarTituloChat(historialChat);
+            const idx = chatsGuardados.findIndex(c => c.id === sesionActivaId);
+            const item = {
+                id: sesionActivaId,
+                titulo,
+                mensajes: historialChat.slice()
+            };
+            if (idx >= 0) chatsGuardados[idx] = item;
+            else chatsGuardados.unshift(item);
+            if (chatsGuardados.length > 40) chatsGuardados.length = 40;
+            localStorage.setItem('drog_chats_lista_v2', JSON.stringify(chatsGuardados));
+            localStorage.setItem('drog_chat_activo_id_v2', sesionActivaId);
+            renderSidebarChats();
+        }
+
+        function renderSidebarChats() {
+            const q = (sidebarSearch.value || "").trim().toLowerCase();
+            const filtrados = q
+                ? chatsGuardados.filter(c => (c.titulo || "").toLowerCase().includes(q))
+                : chatsGuardados;
+
+            if (!filtrados.length) {
+                sidebarChatsList.innerHTML = "<div style='color:#64748b;font-size:0.88rem;padding:8px 12px;'>Sin chats guardados</div>";
+                return;
+            }
+
+            sidebarChatsList.innerHTML = filtrados.map(c => {
+                const activeClass = c.id === sesionActivaId ? "active" : "";
+                return `<div class="chat-history-item ${activeClass}" onclick="abrirChatGuardado('${c.id}')">
+                    <span class="chat-history-title">${escaparHtml(c.titulo)}</span>
+                    <button type="button" class="chat-history-del" title="Borrar chat" onclick="event.stopPropagation(); borrarChatGuardado('${c.id}')">✕</button>
+                </div>`;
+            }).join("");
+        }
+
+        function abrirChatGuardado(id) {
+            const chat = chatsGuardados.find(c => c.id === id);
+            if (!chat) return;
+            guardarChatActual();
+            sesionActivaId = chat.id;
+            historialChat = (chat.mensajes || []).slice();
+            localStorage.setItem('drog_chat_activo_id_v2', sesionActivaId);
+            chatBox.innerHTML = "";
+            historialChat.forEach(m => {
+                const clase = m.role === 'user' ? 'user-msg' : 'ai-msg';
+                const html = m.role === 'user'
+                    ? escaparHtml(m.parts?.[0]?.text || "")
+                    : formatearRespuestaGemini(m.parts?.[0]?.text || "");
+                agregarMensaje(html, clase);
+            });
+            renderSidebarChats();
+            cerrarSidebar();
+        }
+
+        function borrarChatGuardado(id) {
+            chatsGuardados = chatsGuardados.filter(c => c.id !== id);
+            localStorage.setItem('drog_chats_lista_v2', JSON.stringify(chatsGuardados));
+            if (id === sesionActivaId) {
+                esperandoRespuestaPara = null;
+                historialChat = [];
+                sesionActivaId = "chat_" + Date.now();
+                chatBox.innerHTML = '<div class="message ai-msg">Chat limpio. ¿Qué probamos ahora?</div>';
+            }
+            renderSidebarChats();
+        }
+
+        function borrarHistorialSidebar() {
+            chatsGuardados = [];
+            localStorage.removeItem('drog_chats_lista_v2');
+            localStorage.removeItem('drog_chat_activo_id_v2');
+            esperandoRespuestaPara = null;
+            historialChat = [];
+            sesionActivaId = "chat_" + Date.now();
+            chatBox.innerHTML = '<div class="message ai-msg">Historial borrado. ¿Qué probamos ahora?</div>';
+            renderSidebarChats();
+            logConsola("Historial borrado.");
+        }
+
+        function restaurarUltimoChat() {
+            const activoId = localStorage.getItem('drog_chat_activo_id_v2');
+            if (!activoId) return;
+            const chat = chatsGuardados.find(c => c.id === activoId);
+            if (!chat || !chat.mensajes?.length) return;
+            sesionActivaId = chat.id;
+            historialChat = chat.mensajes.slice();
+            chatBox.innerHTML = "";
+            historialChat.forEach(m => {
+                const clase = m.role === 'user' ? 'user-msg' : 'ai-msg';
+                const html = m.role === 'user'
+                    ? escaparHtml(m.parts?.[0]?.text || "")
+                    : formatearRespuestaGemini(m.parts?.[0]?.text || "");
+                agregarMensaje(html, clase);
+            });
+        }
+
+        function abrirSidebar() {
+            renderSidebarChats();
+            sidebar.classList.add('open');
+            sidebarBackdrop.classList.add('open');
+        }
+        function cerrarSidebar() {
+            sidebar.classList.remove('open');
+            sidebarBackdrop.classList.remove('open');
+        }
+        function toggleBuscarSidebar() {
+            sidebarSearch.classList.toggle('open');
+            if (sidebarSearch.classList.contains('open')) sidebarSearch.focus();
+            else {
+                sidebarSearch.value = "";
+                renderSidebarChats();
+            }
+        }
+        function toggleMoreMenu(e) {
+            e.stopPropagation();
+            cerrarVersionMenu();
+            moreMenu.classList.toggle('open');
+        }
+        function cerrarMoreMenu() {
+            moreMenu.classList.remove('open');
+        }
+        document.addEventListener('click', (e) => {
+            if (!moreMenu.contains(e.target)) cerrarMoreMenu();
+            if (!versionMenu.contains(e.target) && !versionBtn.contains(e.target)) cerrarVersionMenu();
+        });
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function abrirBiblioteca() {
+            const cont = document.getElementById('biblioteca-list');
+            if (!bibliotecaCodigos.length) {
+                cont.innerHTML = "<div style='color:#94a3b8'>Aún no hay scripts guardados en esta sesión.</div>";
+            } else {
+                cont.innerHTML = bibliotecaCodigos.map((c, idx) =>
+                    `<div class="saved-card">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escaparHtml(c.slice(0, 48))}...</span>
+                        <button type="button" onclick="copiarDesdeBiblioteca(${idx})">Copiar</button>
+                    </div>`
+                ).join("");
+            }
+            document.getElementById('biblioteca-panel').classList.add('open');
+        }
+        async function copiarDesdeBiblioteca(idx) {
+            const texto = bibliotecaCodigos[idx] || "";
+            try { await navigator.clipboard.writeText(texto); } catch (e) {}
+            alert("Código copiado al portapapeles.");
+        }
+
+        function abrirProgramado() {
+            renderTareas();
+            document.getElementById('programado-panel').classList.add('open');
+        }
+        function agregarTarea() {
+            const inp = document.getElementById('tarea-input');
+            const val = inp.value.trim();
+            if (!val) return;
+            tareasProgramadas.unshift(val);
+            localStorage.setItem('drog_tareas_v2', JSON.stringify(tareasProgramadas));
+            inp.value = "";
+            renderTareas();
+        }
+        function borrarTarea(idx) {
+            tareasProgramadas.splice(idx, 1);
+            localStorage.setItem('drog_tareas_v2', JSON.stringify(tareasProgramadas));
+            renderTareas();
+        }
+        function renderTareas() {
+            const cont = document.getElementById('tareas-list');
+            if (!tareasProgramadas.length) {
+                cont.innerHTML = "<div style='color:#94a3b8'>Sin notas programadas.</div>";
+                return;
+            }
+            cont.innerHTML = tareasProgramadas.map((t, i) =>
+                `<div class="saved-card"><span>${escaparHtml(t)}</span><button type="button" onclick="borrarTarea(${i})">Borrar</button></div>`
+            ).join("");
+        }
+
+        function abrirEstudiantes() {
+            document.getElementById('estudiantes-panel').classList.add('open');
+        }
+        function usarPromptRapido(txt) {
+            cerrarModal('estudiantes-panel');
+            userInput.value = txt;
+            enviarMensaje();
+        }
+
+        function abrirPersonalizar() {
+            document.getElementById('instruccion-input').value = instruccionExtra;
+            document.getElementById('personalizar-panel').classList.add('open');
+        }
+        function guardarPersonalizacion() {
+            instruccionExtra = document.getElementById('instruccion-input').value.trim();
+            localStorage.setItem('drog_instruccion_extra_v2', instruccionExtra);
+            cerrarModal('personalizar-panel');
+            agregarMensaje("⚙️ Personalización de DROG v2 guardada.", 'ai-msg');
+            logConsola("Personalización guardada.");
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let grabando = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = "es-MX";
+            recognition.interimResults = true;
+            recognition.continuous = false;
+
+            recognition.onresult = (event) => {
+                let transcript = "";
+                for (let i = 0; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                userInput.value = transcript;
+            };
+            recognition.onend = () => {
+                grabando = false;
+                micBtn.classList.remove('recording');
+            };
+            recognition.onerror = () => {
+                grabando = false;
+                micBtn.classList.remove('recording');
+            };
+        }
+
+        function toggleMicrofono() {
+            if (!recognition) {
+                alert("Tu navegador no soporta dictado por voz. Prueba en Chrome o Android WebView.");
+                return;
+            }
+            if (grabando) {
+                recognition.stop();
+                grabando = false;
+                micBtn.classList.remove('recording');
+            } else {
+                try {
+                    recognition.start();
+                    grabando = true;
+                    micBtn.classList.add('recording');
+                } catch (e) {}
+            }
+        }
+
+        function normalizar(texto) {
+            return texto
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[¿?¡!.,;:()"]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function escaparHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function crearBloqueCodigo(codigoPlano) {
+            if (codigoPlano && !bibliotecaCodigos.includes(codigoPlano)) {
+                bibliotecaCodigos.unshift(codigoPlano);
+                if (bibliotecaCodigos.length > 30) bibliotecaCodigos.pop();
+                localStorage.setItem('drog_biblioteca_v2', JSON.stringify(bibliotecaCodigos));
+            }
+            const safe = escaparHtml(codigoPlano);
+            return `<div class="code-block"><button type="button" class="copy-btn" onclick="copiarBloque(this)">Copiar</button><pre>${safe}</pre></div>`;
+        }
+
+        async function copiarBloque(btn) {
+            const pre = btn.parentElement?.querySelector("pre");
+            if (!pre) return;
+            const texto = pre.textContent || "";
+            let copiado = false;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(texto);
+                    copiado = true;
+                }
+            } catch (e) {}
+
+            if (!copiado) {
+                const area = document.createElement("textarea");
+                area.value = texto;
+                area.style.position = "fixed";
+                area.style.opacity = "0";
+                document.body.appendChild(area);
+                area.select();
+                try { copiado = document.execCommand("copy"); } catch (e) {}
+                document.body.removeChild(area);
+            }
+
+            btn.textContent = copiado ? "¡Copiado!" : "Error";
+            btn.classList.toggle("copied", copiado);
+            setTimeout(() => {
+                btn.textContent = "Copiar";
+                btn.classList.remove("copied");
+            }, 1800);
+        }
+
+        function formatearRespuestaGemini(texto) {
+            const bloques = texto.split(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g);
+            let html = "";
+            for (let i = 0; i < bloques.length; i += 3) {
+                const parteTexto = escaparHtml(bloques[i] || "").replace(/\n/g, "<br>");
+                html += parteTexto;
+                if (i + 2 < bloques.length) {
+                    const codigo = (bloques[i + 2] || "").trim();
+                    html += crearBloqueCodigo(codigo);
+                }
+            }
+            return html;
+        }
+
+        const baseConocimiento = {
+            "script": "Un <b>script</b> es un archivo de texto con instrucciones que otro programa ejecuta paso a paso.",
+            "lua": "<b>Lua</b> es un lenguaje ligero y rápido, muy usado en videojuegos y automatización.",
+            "api": "Una <b>API</b> es un puente que permite que dos programas se comuniquen entre sí.",
+            "supabase": "<b>Supabase</b> es una plataforma backend basada en PostgreSQL."
+        };
+
+        const plantillasCodigo = {
+            lua: `-- Script básico en Lua\nlocal function saludar(nombre)\n    print("Hola, " .. nombre)\nend\n\nsaludar("DROG")`,
+            js: `// Script básico en JavaScript\nfunction saludar(nombre) {\n    console.log(\`Hola, \${nombre}\`);\n}\n\nsaludar("DROG");`,
+            html: `<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <title>Base</title>\n</head>\n<body>\n  <h1>Hola DROG</h1>\n</body>\n</html>`
+        };
+
+        let memoriaAprendida = JSON.parse(localStorage.getItem('drog_ai_memoria_v2')) || {};
+
+        async function cargarMemoriaRemota() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from(TABLA_MEMORIA)
+                    .select("pregunta, respuesta");
+                if (error) return;
+                if (Array.isArray(data) && data.length > 0) {
+                    for (const fila of data) {
+                        if (fila.pregunta && fila.respuesta !== undefined) {
+                            memoriaAprendida[normalizar(fila.pregunta)] = fila.respuesta;
+                        }
+                    }
+                    localStorage.setItem('drog_ai_memoria_v2', JSON.stringify(memoriaAprendida));
+                }
+            } catch (e) {
+                console.warn("Sin conexión a Supabase:", e);
+            }
+        }
+
+        async function guardarMemoriaRemota(pregunta, respuesta) {
+            try {
+                const { error } = await supabaseClient
+                    .from(TABLA_MEMORIA)
+                    .upsert({ pregunta, respuesta }, { onConflict: "pregunta" });
+                return !error;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        actualizarUIversion();
+        actualizarBannerSesion();
+        cargarMemoriaRemota();
+        verificarSesionGoogle();
+        restaurarUltimoChat();
+        renderSidebarChats();
+        logConsola("DROG v2 listo.");
+
+        userInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter" && !sendBtn.disabled) {
+                enviarMensaje();
+            }
+        });
+
+        function toggleVoz() {
+            vozActiva = !vozActiva;
+            voiceMenuBtn.textContent = vozActiva ? "🔊 Voz: ON" : "🔇 Voz: OFF";
+            if (!vozActiva && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function hablar(textoHtml) {
+            if (!vozActiva || !("speechSynthesis" in window)) return;
+            const limpio = textoHtml
+                .replace(/<div class="code-block">[\s\S]*?<\/div>/g, " código en pantalla ")
+                .replace(/<pre>[\s\S]*?<\/pre>/g, " código en pantalla ")
+                .replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+            if (!limpio) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(limpio);
+            utter.lang = "es-MX";
+            window.speechSynthesis.speak(utter);
+        }
+
+        function agregarMensaje(texto, clase) {
+            const div = document.createElement('div');
+            div.className = `message ${clase}`;
+            div.innerHTML = texto;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
+        }
+
+        async function responderConGemini(mensajeUsuario) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+            const modoInfo = VERSIONES_DROG[versionActual];
+            const memoriaTexto = Object.keys(memoriaAprendida).length
+                ? "\nNotas guardadas por el usuario: " + JSON.stringify(memoriaAprendida)
+                : "";
+            const extra = instruccionExtra ? "\nPreferencia del usuario: " + instruccionExtra : "";
+
+            const contents = [
+                ...historialChat.slice(-8),
+                { role: "user", parts: [{ text: mensajeUsuario }] }
+            ];
+
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    systemInstruction: {
+                        parts: [{
+                            text: `Eres ${modoInfo.nombre}, un asistente técnico directo, claro y amable en español. ${modoInfo.prompt} Si alguien pregunta quién es tu creador, quién te creó o quién te hizo, responde exactamente: IT_SKAS.` + memoriaTexto + extra
+                        }]
+                    },
+                    contents
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                const detalle = data?.error?.message || `HTTP ${res.status}`;
+                throw new Error(detalle);
+            }
+
+            const texto = data?.candidates?.[0]?.content?.parts
+                ?.map(p => p.text || "")
+                .join("")
+                .trim();
+
+            if (!texto) throw new Error("Respuesta vacía de Gemini.");
+
+            historialChat.push({ role: "user", parts: [{ text: mensajeUsuario }] });
+            historialChat.push({ role: "model", parts: [{ text: texto }] });
+            guardarChatActual();
+
+            return formatearRespuestaGemini(texto);
+        }
+
+        async function enviarMensaje() {
+            const texto = userInput.value.trim();
+            if (texto === "") return;
+
+            agregarMensaje(escaparHtml(texto), 'user-msg');
+            userInput.value = "";
+            sendBtn.disabled = true;
+            logConsola(`Enviado: ${texto.slice(0, 60)}`);
+
+            const cargando = agregarMensaje("Pensando...", 'ai-msg');
+
+            try {
+                const respuesta = await procesarIA(texto);
+                cargando.innerHTML = respuesta;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                hablar(respuesta);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        function abrirAdmin(codigoUsado) {
+            memoryDump.textContent = JSON.stringify(memoriaAprendida, null, 2) || "{}";
+            adminPanel.classList.add('open');
+            logConsola(`Admin abierto con ${codigoUsado}`);
+            return `🔐 Acceso concedido con <b>${codigoUsado}</b>. Abriendo panel de ${VERSIONES_DROG[versionActual].nombre}.`;
+        }
+
+        function cerrarAdmin() {
+            adminPanel.classList.remove('open');
+        }
+
+        async function borrarMemoria() {
+            memoriaAprendida = {};
+            esperandoRespuestaPara = null;
+            localStorage.removeItem('drog_ai_memoria_v2');
+            memoryDump.textContent = "{}";
+            try {
+                await supabaseClient.from(TABLA_MEMORIA).delete().neq("pregunta", "");
+            } catch (e) {}
+            agregarMensaje(`🗑️ Memoria aprendida de ${VERSIONES_DROG[versionActual].nombre} borrada.`, 'ai-msg');
+            logConsola("Memoria borrada.");
+        }
+
+        async function procesarIA(mensajeOriginal) {
+            const textoLimpio = mensajeOriginal.trim();
+            const msgRaw = textoLimpio.toLowerCase();
+            const msg = normalizar(textoLimpio);
+
+            if (
+                msg.includes("quien es tu creador") ||
+                msg.includes("quien te creo") ||
+                msg.includes("quien te hizo") ||
+                msg.includes("tu creador")
+            ) {
+                historialChat.push({ role: "user", parts: [{ text: textoLimpio }] });
+                historialChat.push({ role: "model", parts: [{ text: "IT_SKAS" }] });
+                guardarChatActual();
+                return "IT_SKAS";
+            }
+
+            const codigoMatch = CODIGOS_ADMIN.find(c => c.toLowerCase() === msgRaw);
+            if (codigoMatch) {
+                esperandoRespuestaPara = null;
+                return abrirAdmin(codigoMatch);
+            }
+
+            if (esperandoRespuestaPara) {
+                const preguntaGuardada = esperandoRespuestaPara;
+                esperandoRespuestaPara = null;
+                if (["cancelar", "saltar", "no se", "nada"].includes(msg)) {
+                    return "Sin problema, lo dejamos pendiente.";
+                }
+                memoriaAprendida[preguntaGuardada] = textoLimpio;
+                localStorage.setItem('drog_ai_memoria_v2', JSON.stringify(memoriaAprendida));
+                const ok = await guardarMemoriaRemota(preguntaGuardada, textoLimpio);
+                return `Guardado (${ok ? "Supabase + local" : "local"}).`;
+            }
+
+            if (msgRaw.startsWith("aprende:")) {
+                const partes = textoLimpio.substring(8).split("=");
+                if (partes.length === 2) {
+                    const pregunta = normalizar(partes[0]);
+                    const respuesta = partes[1].trim();
+                    memoriaAprendida[pregunta] = respuesta;
+                    localStorage.setItem('drog_ai_memoria_v2', JSON.stringify(memoriaAprendida));
+                    await guardarMemoriaRemota(pregunta, respuesta);
+                    return `Aprendido: <b>${escaparHtml(pregunta)}</b>.`;
+                }
+            }
+
+            if (msg.startsWith("plantilla ")) {
+                if (msg.includes("lua")) return crearBloqueCodigo(plantillasCodigo.lua);
+                if (msg.includes("html")) return crearBloqueCodigo(plantillasCodigo.html);
+                if (msg.includes("js")) return crearBloqueCodigo(plantillasCodigo.js);
+            }
+
+            if (msg === "hora") return "Son las <b>" + new Date().toLocaleTimeString() + "</b>.";
+            if (msg === "fecha") return "Hoy es <b>" + new Date().toLocaleDateString() + "</b>.";
+            if (/^[0-9+\-*/().\s]+$/.test(msgRaw) && /[+\-*/]/.test(msgRaw)) {
+                try {
+                    const resultado = Function('"use strict";return (' + msgRaw + ')')();
+                    return `Resultado: <b>${resultado}</b>.`;
+                } catch (e) {}
+            }
+
+            try {
+                return await responderConGemini(textoLimpio);
+            } catch (err) {
+                logConsola(`Error Gemini: ${err.message}`);
+                const claveMatch = Object.keys(memoriaAprendida).find(k => msg.includes(normalizar(k)));
+                if (claveMatch) return escaparHtml(memoriaAprendida[claveMatch]);
+                const baseMatch = Object.keys(baseConocimiento).find(k => msg.includes(k));
+                if (baseMatch) return baseConocimiento[baseMatch];
+                return `⚠️ Error con Gemini: <code>${escaparHtml(err.message)}</code>. Revisa que tu API key esté activa y que el archivo corra en un servidor o navegador con red.`;
+            }
+        }
+
+        function nuevoChat() {
+            guardarChatActual();
+            esperandoRespuestaPara = null;
+            historialChat = [];
+            sesionActivaId = "chat_" + Date.now();
+            localStorage.removeItem('drog_chat_activo_id_v2');
+            chatBox.innerHTML = '<div class="message ai-msg">Chat limpio. ¿Qué probamos ahora?</div>';
+            renderSidebarChats();
+            logConsola("Nuevo chat iniciado.");
+        }
+    </script>
+</body>
+</html>
